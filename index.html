@@ -4,58 +4,82 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Login / Signup</title>
+<style>
+  body { font-family: Arial, sans-serif; padding: 20px; }
+  input { margin: 5px 0; display: block; padding: 5px; width: 200px; }
+  button { margin: 5px 5px 20px 0; padding: 5px 10px; }
+</style>
 </head>
 <body>
+
 <h1>Login / Signup</h1>
+
 <input type="text" id="username" placeholder="Username">
 <input type="password" id="password" placeholder="Password">
-<button onclick="signup()">Signup</button>
-<button onclick="login()">Login</button>
+
+<button id="signupBtn">Signup</button>
+<button id="loginBtn">Login</button>
 
 <script>
-const API = "https://usere-app-back-day18.onrender.com"; // replace with your deployed backend
+const API = "https://usere-app-back-day18.onrender.com"; // Replace with your Render backend
 
-if(!username || !password){
-  alert("Please fill all fields");
-  return;
-}
+// Attach event listeners
+document.getElementById("signupBtn").addEventListener("click", signup);
+document.getElementById("loginBtn").addEventListener("click", login);
 
-function signup(){
-  const username = document.getElementById("username").value;
-  const password = document.getElementById("password").value;
-  fetch(`${API}/signup`,{
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body: JSON.stringify({username,password})
-  }).then(res=>res.json())
-    .then(data=>alert(data.message))
-    .catch(err=>console.error(err));
-}
+// Signup function
+function signup() {
+  const username = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value.trim();
 
-
-if(!username || !password){
-  alert("Please fill all fields");
-  return;
-}
-
-function login(){
-  const username = document.getElementById("username").value;
-  const password = document.getElementById("password").value;
-  fetch(`${API}/login`,{
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body: JSON.stringify({username,password})
-  }).then(res => res.json())
-.then(data => {
-  if(data.token){
-    localStorage.setItem("token", data.token);
-    window.location.href = "dashboard.html";
-  } else {
-    alert(data.message || "Login failed");
+  if (!username || !password) {
+    alert("Please fill in both fields.");
+    return;
   }
-});
 
+  fetch(`${API}/signup`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password })
+  })
+  .then(res => res.json())
+  .then(data => alert(data.message))
+  .catch(err => {
+    console.error(err);
+    alert("Signup failed. Try again.");
+  });
+}
+
+// Login function
+function login() {
+  const username = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value.trim();
+
+  if (!username || !password) {
+    alert("Please fill in both fields.");
+    return;
+  }
+
+  fetch(`${API}/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.token) {
+      localStorage.setItem("token", data.token);
+      window.location.href = "dashboard.html"; // Redirect to dashboard
+    } else {
+      alert(data.message || "Login failed.");
+    }
+  })
+  .catch(err => {
+    console.error(err);
+    alert("Login failed. Try again.");
+  });
 }
 </script>
+
 </body>
 </html>
